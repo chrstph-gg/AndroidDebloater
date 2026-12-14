@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AndroidDebloater.ViewModels"
+             x:Class="AndroidDebloater.Views.ConfirmationView"
+             x:DataType="vm:ConfirmationViewModel">
+    <Border Classes="sheet" Width="540" MaxHeight="520" Padding="24,22">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="14">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="title" Text="Review packages" />
+                <TextBlock Classes="secondary" TextWrapping="Wrap"
+                           Text="These packages are installed on your phone. System apps are removed for the current user only (disabled instead on Android 17 and newer) and can be brought back from Restore. Apps marked Not restorable are deleted completely." />
+            </StackPanel>
+
+            <Border Grid.Row="1" Background="{StaticResource WarningTint}" CornerRadius="9" Padding="12,9" IsVisible="{Binding HasRisky}">
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Warning}"
+                           Text="Risky packages are not selected. Only add them if you know you don't need them." />
+            </Border>
+
+            <Border Grid.Row="2" Background="{StaticResource WindowBackground}" CornerRadius="10">
+                <ScrollViewer Padding="6">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:PackageItem">
+                                <CheckBox IsChecked="{Binding IsChecked}" Margin="8,2">
+                                    <StackPanel Spacing="1">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            <Border Classes="badge" IsVisible="{Binding IsRisky}">
+                                                <TextBlock Text="Risky" />
+                                            </Border>
+                                            <Border Classes="badge neutral" IsVisible="{Binding IsUserApp}">
+                                                <TextBlock Text="Not restorable" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Classes="caption" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="secondary" Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+                <Button Classes="primary" Content="{Binding ButtonText}" Command="{Binding ConfirmCommand}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

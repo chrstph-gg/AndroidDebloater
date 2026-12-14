@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AndroidDebloater.ViewModels"
+        xmlns:views="using:AndroidDebloater.Views"
+        x:Class="AndroidDebloater.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="AndroidDebloater"
+        Icon="/test-icon.ico"
+        Width="920" Height="680" MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackground}">
+
+    <Panel>
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+            <!-- Device status -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="28,22,28,0">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Panel Width="36" Height="36">
+                        <Border CornerRadius="10" Background="{StaticResource Fill}" />
+                        <Border CornerRadius="10" Background="{StaticResource AccentTint}" IsVisible="{Binding IsConnected}" />
+                        <Ellipse Width="10" Height="10" Fill="{StaticResource TertiaryLabel}" />
+                        <Ellipse Width="10" Height="10" Fill="{StaticResource AndroidGreen}" IsVisible="{Binding IsConnected}" />
+                    </Panel>
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Classes="headline" Text="{Binding DeviceTitle}" />
+                        <TextBlock Classes="caption" Text="{Binding DeviceSubtitle}" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary round" Content="?" VerticalAlignment="Center"
+                        Command="{Binding ToggleHelpCommand}" ToolTip.Tip="Help" />
+            </Grid>
+
+            <!-- Mode picker -->
+            <Border Grid.Row="1" Background="{StaticResource Fill}" CornerRadius="9" Padding="2"
+                    HorizontalAlignment="Center" Margin="0,20,0,0" IsEnabled="{Binding !IsBusy}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Classes="segment" GroupName="Page" Content="EasyDebloat" IsChecked="{Binding IsEasy}" />
+                    <RadioButton Classes="segment" GroupName="Page" Content="ProDebloat" IsChecked="{Binding IsPro}" />
+                    <RadioButton Classes="segment" GroupName="Page" Content="Restore" IsChecked="{Binding IsRestore}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Pages -->
+            <Panel Grid.Row="2" Margin="28,20,28,16">
+                <views:ConnectView IsVisible="{Binding !IsConnected}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                <Panel IsVisible="{Binding IsConnected}" IsEnabled="{Binding !IsBusy}">
+                    <views:EasyView DataContext="{Binding Easy}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsEasy}" />
+                    <views:ProView DataContext="{Binding Pro}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPro}" />
+                    <views:RestoreView DataContext="{Binding Restore}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsRestore}" />
+                </Panel>
+            </Panel>
+
+            <!-- Activity log -->
+            <Border Grid.Row="3" Background="{StaticResource Surface}" BorderBrush="{StaticResource Separator}" BorderThickness="0,1,0,0">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="20,8">
+                        <Button Classes="plain" Command="{Binding ToggleLogCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Activity" FontWeight="Medium" Foreground="{StaticResource Label}" />
+                                <TextBlock Text="▾" Foreground="{StaticResource SecondaryLabel}" IsVisible="{Binding IsLogOpen}" />
+                                <TextBlock Text="▸" Foreground="{StaticResource SecondaryLabel}" IsVisible="{Binding !IsLogOpen}" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="12,0" IsVisible="{Binding IsBusy}">
+                            <ProgressBar Width="160" Value="{Binding Progress}" VerticalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="{Binding ProgressText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="3" Classes="plain" Content="Clear" Command="{Binding ClearLogCommand}" IsVisible="{Binding IsLogOpen}" />
+                    </Grid>
+                    <TextBox Name="LogBox" Text="{Binding Log}" IsReadOnly="True" IsVisible="{Binding IsLogOpen}"
+                             Height="150" Margin="20,0,20,14" TextWrapping="Wrap"
+                             FontFamily="{StaticResource MonoFont}" FontSize="12"
+                             Background="{StaticResource WindowBackground}" BorderThickness="0" CornerRadius="8" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Confirmation sheet -->
+        <Panel Classes="scrim" IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ContentControl Content="{Binding Confirmation}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ContentControl.DataTemplates>
+                    <DataTemplate DataType="vm:ConfirmationViewModel">
+                        <views:ConfirmationView />
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Panel>
+
+        <!-- Help sheet -->
+        <Panel Classes="scrim" IsVisible="{Binding IsHelpOpen}" PointerPressed="OnScrimPressed">
+            <Border Classes="sheet" Width="480" Padding="28,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="20">
+                    <views:ConnectView />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="headline" Text="EasyDebloat, ProDebloat and Restore" />
+                        <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                   Text="EasyDebloat removes curated sets of known bloatware. ProDebloat lets you pick any installed package yourself. Restore brings back system apps you removed." />
+                    </StackPanel>
+                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                               Text="System apps are only removed for the current user and stay on the system partition, so Restore or a factory reset brings them back. Android 17 and newer only allow disabling them, which works the same way. Other apps are deleted completely and have to be reinstalled from the Play Store." />
+                    <Button Classes="primary" Content="Done" HorizontalAlignment="Right" Command="{Binding ToggleHelpCommand}" />
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</Window>

@@ -1,10 +1,244 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AndroidDebloater.App"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <Color x:Key="AccentColor">#1F8A4C</Color>
+        <SolidColorBrush x:Key="Accent" Color="#1F8A4C" />
+        <SolidColorBrush x:Key="AccentHover" Color="#1A7A43" />
+        <SolidColorBrush x:Key="AccentPressed" Color="#156B3A" />
+        <SolidColorBrush x:Key="AccentTint" Color="#EAF6EF" />
+        <SolidColorBrush x:Key="AndroidGreen" Color="#3DDC84" />
+        <SolidColorBrush x:Key="WindowBackground" Color="#F5F5F7" />
+        <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Fill" Color="#E8E8ED" />
+        <SolidColorBrush x:Key="FillHover" Color="#DEDEE3" />
+        <SolidColorBrush x:Key="Separator" Color="#E5E5EA" />
+        <SolidColorBrush x:Key="Label" Color="#1D1D1F" />
+        <SolidColorBrush x:Key="SecondaryLabel" Color="#6E6E73" />
+        <SolidColorBrush x:Key="TertiaryLabel" Color="#AEAEB2" />
+        <SolidColorBrush x:Key="Warning" Color="#A35400" />
+        <SolidColorBrush x:Key="WarningTint" Color="#FFF4E5" />
+        <SolidColorBrush x:Key="Scrim" Color="#40000000" />
+        <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+    </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#1F8A4C" RegionColor="#F5F5F7" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+
+        <!-- Type -->
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Label}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="-0.4" />
+        </Style>
+        <Style Selector="TextBlock.headline">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="-0.1" />
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryLabel}" />
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryLabel}" />
+        </Style>
+
+        <!-- Surfaces -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{StaticResource Surface}" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BoxShadow" Value="0 1 2 0 #12000000, 0 0 0 1 #0A000000" />
+        </Style>
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="{StaticResource WarningTint}" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.badge > TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Warning}" />
+        </Style>
+        <Style Selector="Border.badge.neutral">
+            <Setter Property="Background" Value="{StaticResource Fill}" />
+        </Style>
+        <Style Selector="Border.badge.neutral > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryLabel}" />
+        </Style>
+
+        <!-- Buttons: feedback on press, not on release -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)" />
+        </Style>
+
+        <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Accent}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentHover}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentPressed}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Fill}" />
+            <Setter Property="Foreground" Value="{StaticResource TertiaryLabel}" />
+        </Style>
+
+        <Style Selector="Button.secondary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Fill}" />
+            <Setter Property="Foreground" Value="{StaticResource Label}" />
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource FillHover}" />
+        </Style>
+
+        <Style Selector="Button.plain">
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        <Style Selector="Button.plain /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        </Style>
+        <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentTint}" />
+            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        </Style>
+
+        <Style Selector="Button.round">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- Segmented control -->
+        <Style Selector="RadioButton.segment">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Pill" Background="Transparent" CornerRadius="7" Padding="18,5">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="RadioButton.segment:pointerover /template/ Border#Pill">
+            <Setter Property="Background" Value="#0A000000" />
+        </Style>
+        <Style Selector="RadioButton.segment:checked /template/ Border#Pill">
+            <Setter Property="Background" Value="{StaticResource Surface}" />
+            <Setter Property="BoxShadow" Value="0 1 3 0 #1F000000" />
+        </Style>
+
+        <!-- Selectable card -->
+        <Style Selector="RadioButton.card">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Card" Background="{StaticResource Surface}" CornerRadius="12" Padding="16,14"
+                            BorderThickness="1.5" BorderBrush="Transparent"
+                            BoxShadow="0 1 2 0 #12000000, 0 0 0 1 #0A000000">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                                <BrushTransition Property="Background" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Stretch" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.card:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.985)" />
+        </Style>
+        <Style Selector="RadioButton.card:checked /template/ Border#Card">
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            <Setter Property="Background" Value="#F7FCF9" />
+        </Style>
+
+        <!-- Search field -->
+        <Style Selector="TextBox.search">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="{StaticResource Fill}" />
+        </Style>
+
+        <!-- Sheets materialize instead of just fading in -->
+        <Style Selector="Border.sheet">
+            <Setter Property="Background" Value="{StaticResource Surface}" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BoxShadow" Value="0 20 50 0 #33000000, 0 0 0 1 #0F000000" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.24" Easing="CubicEaseOut" FillMode="Forward">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="0.96" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="0.96" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Panel.scrim">
+            <Setter Property="Background" Value="{StaticResource Scrim}" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.2" Easing="CubicEaseOut" FillMode="Forward">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
     </Application.Styles>
 </Application>

@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AndroidDebloater.ViewModels"
+             xmlns:c="using:AndroidDebloater.Components"
+             x:Class="AndroidDebloater.Views.EasyView"
+             x:DataType="vm:EasyViewModel">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="EasyDebloat" />
+            <TextBlock Classes="secondary" Text="Pick a set of bloatware. You can review every package before anything is removed." />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="10">
+                <ItemsControl ItemsSource="{Binding Options}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" ColumnSpacing="10" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:PackOption">
+                            <RadioButton Classes="card" GroupName="Pack" IsChecked="{Binding IsSelected}" VerticalAlignment="Stretch">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="headline" Text="{Binding Name}" />
+                                    <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" Text="{Binding CountText}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <RadioButton Classes="card" GroupName="Pack" IsChecked="{Binding UseManufacturer}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="headline" Text="Manufacturer" />
+                            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                       Text="Apps your manufacturer preinstalls, plus common Google, system and partner bloat. Your phone's brand is preselected." />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="170" VerticalAlignment="Center"
+                                  ItemsSource="{Binding Manufacturers}" SelectedItem="{Binding SelectedManufacturer}"
+                                  IsEnabled="{Binding UseManufacturer}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="c:Pack">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                </RadioButton>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="2" Classes="primary" Content="Review packages" HorizontalAlignment="Right" Command="{Binding StartCommand}" />
+    </Grid>
+</UserControl>
