@@ -7,8 +7,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>test-icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- No ICU needed at runtime, so the Linux packages need fewer dependencies. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
     <Version>3.0.0</Version>
-    <Authors>Massimo</Authors>
+    <Authors>chrstph-gg</Authors>
   </PropertyGroup>
 
   <ItemGroup>

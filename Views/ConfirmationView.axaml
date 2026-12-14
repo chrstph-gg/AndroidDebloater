@@ -8,7 +8,7 @@
             <StackPanel Spacing="4">
                 <TextBlock Classes="title" Text="Review packages" />
                 <TextBlock Classes="secondary" TextWrapping="Wrap"
-                           Text="These packages are installed on your phone. They are removed for the current user only and can be brought back from Restore." />
+                           Text="These packages are installed on your phone. System apps are removed for the current user only (disabled instead on Android 17 and newer) and can be brought back from Restore. Apps marked Not restorable are deleted completely." />
             </StackPanel>
 
             <Border Grid.Row="1" Background="{StaticResource WarningTint}" CornerRadius="9" Padding="12,9" IsVisible="{Binding HasRisky}">
@@ -28,8 +28,11 @@
                                             <Border Classes="badge" IsVisible="{Binding IsRisky}">
                                                 <TextBlock Text="Risky" />
                                             </Border>
+                                            <Border Classes="badge neutral" IsVisible="{Binding IsUserApp}">
+                                                <TextBlock Text="Not restorable" />
+                                            </Border>
                                         </StackPanel>
-                                        <TextBlock Classes="caption" Text="{Binding Risk}" TextWrapping="Wrap" IsVisible="{Binding IsRisky}" />
+                                        <TextBlock Classes="caption" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
                                     </StackPanel>
                                 </CheckBox>
                             </DataTemplate>

@@ -95,6 +95,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClearLog() => Log = "";
 
+    public PackageItem CreateItem(string package, bool isUserApp, bool isDisabled = false) =>
+        new(package, Catalog.RiskOf(package), isUserApp, isDisabled);
+
     public void AppendLog(string line) => Log = Log.Length == 0 ? line : Log + "\n" + line;
 
     partial void OnPageChanged(Page value) => _ = LoadCurrentPageAsync();
@@ -145,10 +148,10 @@ public partial class MainViewModel : ObservableObject
         Confirmation = null;
 
         if (confirmed)
-            await RunBatchAsync("Removing", "Removed", items.Where(i => i.IsChecked).Select(i => i.Name).ToList(), Adb.UninstallAsync);
+            await RunBatchAsync("Removing", items.Where(i => i.IsChecked).Select(i => i.Name).ToList(), Adb.UninstallAsync);
     }
 
-    public async Task RunBatchAsync(string verb, string done, List<string> packages, Func<string, Task<(bool Ok, string Output)>> action)
+    public async Task RunBatchAsync(string verb, List<string> packages, Func<string, Task<(bool Ok, string Message)>> action)
     {
         if (packages.Count == 0) return;
 
@@ -164,20 +167,20 @@ public partial class MainViewModel : ObservableObject
             ProgressText = $"{verb} {package}";
             try
             {
-                var (ok, output) = await action(package);
+                var (ok, message) = await action(package);
                 if (ok)
                 {
                     succeeded++;
-                    AppendLog($"  {done}  {package}");
+                    AppendLog($"  {message,-9}{package}");
                 }
                 else
                 {
-                    AppendLog($"  Failed   {package}  ({output.ReplaceLineEndings(" ")})");
+                    AppendLog($"  {"Failed",-9}{package}  ({message.ReplaceLineEndings(" ")})");
                 }
             }
             catch (Exception e)
             {
-                AppendLog($"  Failed   {package}  ({e.Message})");
+                AppendLog($"  {"Failed",-9}{package}  ({e.Message})");
             }
             Progress = (i + 1) * 100.0 / packages.Count;
         }
@@ -185,5 +188,10 @@ public partial class MainViewModel : ObservableObject
         AppendLog($"Done. {succeeded} of {packages.Count} succeeded.\n");
         ProgressText = "";
         IsBusy = false;
+
+        // The package lists changed on the device.
+        Pro.Reset();
+        Restore.Reset();
+        await LoadCurrentPageAsync();
     }
 }

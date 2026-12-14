@@ -36,9 +36,9 @@ public abstract partial class PackageListViewModel(MainViewModel main) : Observa
     public bool HasSelection => SelectedCount > 0;
     public bool IsEmpty => IsLoaded && TotalCount == 0;
 
-    protected abstract Task<IEnumerable<string>> FetchAsync();
+    protected abstract Task<IEnumerable<PackageItem>> FetchAsync();
 
-    protected IEnumerable<string> Selected => _all.Where(i => i.IsChecked).Select(i => i.Name);
+    protected IEnumerable<PackageItem> Selected => _all.Where(i => i.IsChecked);
 
     public async Task LoadAsync()
     {
@@ -48,10 +48,7 @@ public abstract partial class PackageListViewModel(MainViewModel main) : Observa
             foreach (var item in _all)
                 item.PropertyChanged -= OnItemChanged;
 
-            _all = (await FetchAsync())
-                .Order()
-                .Select(p => new PackageItem(p, Main.Catalog.RiskOf(p)))
-                .ToList();
+            _all = (await FetchAsync()).OrderBy(i => i.Name).ToList();
 
             foreach (var item in _all)
                 item.PropertyChanged += OnItemChanged;

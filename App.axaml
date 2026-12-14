@@ -71,6 +71,12 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource Warning}" />
         </Style>
+        <Style Selector="Border.badge.neutral">
+            <Setter Property="Background" Value="{StaticResource Fill}" />
+        </Style>
+        <Style Selector="Border.badge.neutral > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryLabel}" />
+        </Style>
 
         <!-- Buttons: feedback on press, not on release -->
         <Style Selector="Button">

@@ -56,10 +56,11 @@ public partial class EasyViewModel : ObservableObject
     {
         var pack = UseManufacturer ? SelectedManufacturer : Options.First(o => o.IsSelected).Pack;
 
-        HashSet<string> installed;
+        HashSet<string> installed, userApps;
         try
         {
-            installed = await Adb.GetInstalledPackagesAsync();
+            installed = await Adb.GetEnabledPackagesAsync();
+            userApps = await Adb.GetUserAppsAsync();
         }
         catch (Exception e)
         {
@@ -71,7 +72,7 @@ public partial class EasyViewModel : ObservableObject
         var items = _main.Catalog.PackagesOf(pack)
             .Where(installed.Contains)
             .Order()
-            .Select(p => new PackageItem(p, _main.Catalog.RiskOf(p)))
+            .Select(p => _main.CreateItem(p, userApps.Contains(p)))
             .ToList();
         foreach (var item in items)
             item.IsChecked = !item.IsRisky;

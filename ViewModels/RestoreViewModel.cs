@@ -8,12 +8,17 @@ namespace AndroidDebloater.ViewModels;
 
 public partial class RestoreViewModel(MainViewModel main) : PackageListViewModel(main)
 {
-    protected override async Task<IEnumerable<string>> FetchAsync() => await Adb.GetRemovedPackagesAsync();
+    private Dictionary<string, bool> _disabled = [];
+
+    protected override async Task<IEnumerable<PackageItem>> FetchAsync()
+    {
+        _disabled = await Adb.GetRestorablePackagesAsync();
+        return _disabled.Select(p => Main.CreateItem(p.Key, isUserApp: false, isDisabled: p.Value));
+    }
 
     [RelayCommand]
     private async Task Restore()
     {
-        await Main.RunBatchAsync("Restoring", "Restored", Selected.ToList(), Adb.RestoreAsync);
-        await LoadAsync();
+        await Main.RunBatchAsync("Restoring", Selected.Select(i => i.Name).ToList(), p => Adb.RestoreAsync(p, _disabled[p]));
     }
 }

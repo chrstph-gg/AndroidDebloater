@@ -2,13 +2,13 @@
 
 # AndroidDebloater
 
-![License](https://img.shields.io/github/license/massimo-rnd/AndroidDebloater)
-![Issues](https://img.shields.io/github/issues/massimo-rnd/AndroidDebloater)
-![Forks](https://img.shields.io/github/forks/massimo-rnd/AndroidDebloater)
-![Stars](https://img.shields.io/github/stars/massimo-rnd/AndroidDebloater)
-![Last Commit](https://img.shields.io/github/last-commit/massimo-rnd/AndroidDebloater)
-![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/massimo-rnd/AndroidDebloater?include_prereleases)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/massimo-rnd/AndroidDebloater/total?label=Total%20Users)
+![License](https://img.shields.io/github/license/chrstph-gg/AndroidDebloater)
+![Issues](https://img.shields.io/github/issues/chrstph-gg/AndroidDebloater)
+![Forks](https://img.shields.io/github/forks/chrstph-gg/AndroidDebloater)
+![Stars](https://img.shields.io/github/stars/chrstph-gg/AndroidDebloater)
+![Last Commit](https://img.shields.io/github/last-commit/chrstph-gg/AndroidDebloater)
+![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/chrstph-gg/AndroidDebloater?include_prereleases)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/chrstph-gg/AndroidDebloater/total?label=Total%20Users)
 
 
 </div>
@@ -19,45 +19,74 @@ AndroidDebloater is a simple tool written in C#, that enables you to debloat you
 
 ## 🎯 Features
 
-- Remove Bloatware from Phone
-- Pre-Made Scripts for Google Bloat, Android System Bloat, Third-Party Bloat
-- Manufacturer-Specific Debloat
+- **EasyDebloat:** curated lists for Google bloat, Android system bloat, third-party bloat and manufacturer apps (Google, Huawei, OnePlus, Oppo, Realme, Samsung, Vivo, Xiaomi)
+- **ProDebloat:** search all installed packages and pick exactly what to remove
+- **Restore:** bring back system apps you removed
+- Review every package before it is removed. Risky packages are marked and never selected by default
+- Your device is detected automatically
 - No installation of ADB tools needed
-- Compatible with Windows, macOS & Linux
+- Compatible with Windows, macOS (Intel & Apple Silicon) & Linux
 
 ## 🛠️ Installation
 
-1. Go to the [Releases](https://github.com/massimo-rnd/AndroidDebloater/releases/latest) page and Download the latest Version for your OS
-2. Install the Application
-3. Open the Application
+Download the latest version for your OS from the [Releases](https://github.com/chrstph-gg/AndroidDebloater/releases/latest) page.
+
+| OS | File | |
+| --- | --- | --- |
+| Windows | `AndroidDebloater-<version>-win-x64.exe` | Just run it, no installation needed. |
+| macOS (Apple Silicon) | `AndroidDebloater-<version>-macos-arm64.dmg` | Drag the app into Applications. |
+| macOS (Intel) | `AndroidDebloater-<version>-macos-x64.dmg` | Drag the app into Applications. |
+| Debian / Ubuntu | `androiddebloater_<version>_amd64.deb` | `sudo apt install ./androiddebloater_<version>_amd64.deb` |
+| Arch Linux | `androiddebloater-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U androiddebloater-<version>-1-x86_64.pkg.tar.zst` |
+| Other Linux | `AndroidDebloater-<version>-linux-x64.tar.gz` | Extract and run `AndroidDebloater`. |
+
+**macOS:** The app is not notarized by Apple. On first launch, right-click the app and choose *Open*. If macOS says the app is damaged, run `xattr -cr /Applications/AndroidDebloater.app` once.
+
+**Linux:** To access your phone without root you need the Android udev rules (`android-sdk-platform-tools-common` on Debian/Ubuntu, `android-udev` on Arch).
 
 ## 💻 Usage
 
-### Preperations
-To use this tool with your Android Device, you have to enable "Developer Mode" and "USB Debugging".
+### Preparations
+To use this tool with your Android device, you have to enable "Developer options" and "USB debugging".
 
-This can be done by entering your Settings App, go to About and Click the "Build Number" 7 Times.
+Open the Settings app, go to "About phone" and tap "Build number" 7 times.
 
-If you get "You are now a Developer", go back, go into "Developer Options" and Enable "USB Debugging".
+When you see "You are now a developer", go back, open "Developer options" and enable "USB debugging".
 
-Now you can Connect your Phone. Your Phone should show a Message about trusting your Computer. Just click Accept.
+Now connect your phone. It will ask whether you want to allow USB debugging from this computer. Tap "Allow".
 
 ### Using the tool
-To start, first click the "List ADB Devices" Button to see if your Device is connected.
+AndroidDebloater detects your phone automatically. Once it shows up at the top, pick EasyDebloat or ProDebloat, review the packages and confirm.
 
-If sucessful, you can choose your Package and click "Start Debloat"
+Preinstalled system apps are only removed for the current user and stay on the system partition. You can bring them back at any time in Restore, and a factory reset restores them too.
+
+Android 17 and newer no longer allow removing system apps without root. On these devices AndroidDebloater disables them instead: they disappear from your phone and stop running, but still use storage. Restore turns them back on.
+
+Apps that are not part of the system (marked *Not restorable*) are deleted completely. To get them back, reinstall them from the Play Store.
+
+## 🏗️ Building
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and PowerShell 7.
+
+```
+pwsh ./build.ps1
+```
+
+The release files end up in `dist/`. On macOS this builds every package (needs `brew install zstd` for the Arch package). On Windows it only builds the Windows `.exe`.
+
+The debloat lists live in [`Components/packages.json`](Components/packages.json).
 
 ## 🚧 AndroidDebloater 3.0 Roadmap
 
-- [ ] Better UI & Help
-- [ ] Rework Scripts
+- [x] Better UI & Help
+- [x] Rework Scripts
 
-Check out the [open issues](https://github.com/massimo-rnd/AndroidDebloater/issues) for more.
+Check out the [open issues](https://github.com/chrstph-gg/AndroidDebloater/issues) for more.
 
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome!  
-Feel free to check the [issues page](https://github.com/massimo-rnd/AndroidDebloater/issues).
+Feel free to check the [issues page](https://github.com/chrstph-gg/AndroidDebloater/issues).
 
 1. Fork the project.
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
@@ -71,15 +100,6 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## 📊 Repository Metrics
 
-![Repo Size](https://img.shields.io/github/repo-size/massimo-rnd/AndroidDebloater)
-![Contributors](https://img.shields.io/github/contributors/massimo-rnd/AndroidDebloater)
-![Commit Activity](https://img.shields.io/github/commit-activity/m/massimo-rnd/AndroidDebloater)
-
----
-
-### 📞 Contact
-
-For any inquiries, feel free to reach out:
-- email: [hi@massimo.gg](mailto:hi@massimo.gg)
-- X: [massimo-rnd](https://x.com/massimo-rnd)
-- [Discord](https://discord.gg/wmC5AA6c)
+![Repo Size](https://img.shields.io/github/repo-size/chrstph-gg/AndroidDebloater)
+![Contributors](https://img.shields.io/github/contributors/chrstph-gg/AndroidDebloater)
+![Commit Activity](https://img.shields.io/github/commit-activity/m/chrstph-gg/AndroidDebloater)

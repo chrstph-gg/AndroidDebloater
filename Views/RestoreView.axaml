@@ -7,14 +7,14 @@
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
         <StackPanel Spacing="4">
             <TextBlock Classes="title" Text="Restore" />
-            <TextBlock Classes="secondary" Text="Packages you removed are still on your phone's system partition and can be brought back." />
+            <TextBlock Classes="secondary" Text="System apps you removed are still on your phone's system partition and can be brought back." />
         </StackPanel>
 
         <views:PackageListView Grid.Row="1">
             <views:PackageListView.Tag>
                 <StackPanel Spacing="4" HorizontalAlignment="Center">
                     <TextBlock Classes="headline" Text="Nothing to restore" HorizontalAlignment="Center" />
-                    <TextBlock Classes="secondary" Text="Packages you remove will show up here." HorizontalAlignment="Center" />
+                    <TextBlock Classes="secondary" Text="System apps you remove will show up here." HorizontalAlignment="Center" />
                 </StackPanel>
             </views:PackageListView.Tag>
         </views:PackageListView>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace AndroidDebloater.Components;
@@ -100,26 +101,71 @@ public static class Adb
     public static async Task<HashSet<string>> GetInstalledPackagesAsync() =>
         ParsePackages((await RunAsync("shell", "pm", "list", "packages")).Output);
 
-    // Packages removed with "pm uninstall --user 0" are still on the system partition,
-    // so they show up with -u but not in the regular list.
-    public static async Task<List<string>> GetRemovedPackagesAsync()
+    public static async Task<HashSet<string>> GetEnabledPackagesAsync() =>
+        ParsePackages((await RunAsync("shell", "pm", "list", "packages", "-e")).Output);
+
+    // Apps outside the system partition. Removing them deletes them completely,
+    // so they cannot be restored with install-existing.
+    public static async Task<HashSet<string>> GetUserAppsAsync() =>
+        ParsePackages((await RunAsync("shell", "pm", "list", "packages", "-3")).Output);
+
+    // Everything we can bring back: packages removed for user 0 (still listed with -u)
+    // and packages disabled with disable-user. The value tells which of the two it is.
+    public static async Task<Dictionary<string, bool>> GetRestorablePackagesAsync()
     {
         var all = ParsePackages((await RunAsync("shell", "pm", "list", "packages", "-u")).Output);
         var installed = await GetInstalledPackagesAsync();
-        all.ExceptWith(installed);
-        return all.Order().ToList();
+        var result = all.Except(installed).ToDictionary(p => p, _ => false);
+
+        // -d also lists packages the system or carrier disabled. Only offer the ones a user disabled.
+        foreach (var package in ParsePackages((await RunAsync("shell", "pm", "list", "packages", "-d")).Output))
+        {
+            if (await IsDisabledByUserAsync(package))
+                result[package] = true;
+        }
+
+        return result;
     }
 
-    public static async Task<(bool Ok, string Output)> UninstallAsync(string package)
+    private static async Task<bool> IsDisabledByUserAsync(string package)
+    {
+        var (_, output) = await RunAsync("shell", "dumpsys", "package", package);
+        var match = Regex.Match(output, @"User 0:.*\benabled=(\d+)");
+        return match.Success && match.Groups[1].Value == DisabledUser;
+    }
+
+    // PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+    private const string DisabledUser = "3";
+
+    public static async Task<(bool Ok, string Message)> UninstallAsync(string package)
     {
         var (code, output) = await RunAsync("shell", "pm", "uninstall", "--user", "0", package);
-        return (code == 0 && output.Contains("Success"), output);
+        if (code == 0 && output.Contains("Success"))
+            return (true, "Removed");
+
+        // Android 17 only lets root remove system apps per user. Disabling still works.
+        if (output.Contains("only root can delete system app"))
+        {
+            (code, output) = await RunAsync("shell", "pm", "disable-user", "--user", "0", package);
+            if (code == 0 && output.Contains("disabled-user"))
+                return (true, "Disabled");
+        }
+
+        return (false, output);
     }
 
-    public static async Task<(bool Ok, string Output)> RestoreAsync(string package)
+    public static async Task<(bool Ok, string Message)> RestoreAsync(string package, bool disabled)
     {
-        var (code, output) = await RunAsync("shell", "cmd", "package", "install-existing", package);
-        return (code == 0 && output.Contains("installed for user"), output);
+        if (disabled)
+        {
+            var (code, output) = await RunAsync("shell", "pm", "enable", "--user", "0", package);
+            return code == 0 && output.Contains("new state: enabled") ? (true, "Enabled") : (false, output);
+        }
+        else
+        {
+            var (code, output) = await RunAsync("shell", "cmd", "package", "install-existing", package);
+            return code == 0 && output.Contains("installed for user") ? (true, "Restored") : (false, output);
+        }
     }
 
     private static HashSet<string> ParsePackages(string output) =>
