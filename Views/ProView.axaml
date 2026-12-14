@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AndroidDebloater.ViewModels"
+             xmlns:views="using:AndroidDebloater.Views"
+             x:Class="AndroidDebloater.Views.ProView"
+             x:DataType="vm:ProViewModel">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="ProDebloat" />
+            <TextBlock Classes="secondary" Text="Choose exactly which installed packages to remove. Packages marked Risky can break core features." />
+        </StackPanel>
+
+        <views:PackageListView Grid.Row="1">
+            <views:PackageListView.Tag>
+                <TextBlock Classes="secondary" Text="No packages found." />
+            </views:PackageListView.Tag>
+        </views:PackageListView>
+
+        <Button Grid.Row="2" Classes="primary" Content="Remove selected" HorizontalAlignment="Right"
+                Command="{Binding RemoveCommand}" IsEnabled="{Binding HasSelection}" />
+    </Grid>
+</UserControl>

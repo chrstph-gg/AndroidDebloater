@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AndroidDebloater.Views.ConnectView">
+    <StackPanel Spacing="16" MaxWidth="440">
+        <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="Connect your phone" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="AndroidDebloater talks to your phone over USB debugging. You only have to set this up once." />
+        </StackPanel>
+        <Grid ColumnDefinitions="28,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Grid.Row="0" Text="1" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" TextWrapping="Wrap" Text="Open Settings › About phone and tap Build number seven times." />
+            <TextBlock Grid.Row="1" Text="2" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="Go to Settings › Developer options and turn on USB debugging." />
+            <TextBlock Grid.Row="2" Text="3" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Text="Connect your phone with a USB cable." />
+            <TextBlock Grid.Row="3" Text="4" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Text="Confirm the &quot;Allow USB debugging?&quot; prompt on your phone." />
+        </Grid>
+    </StackPanel>
+</UserControl>
